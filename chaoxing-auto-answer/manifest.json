@@ -1,0 +1,50 @@
+{
+  "manifest_version": 3,
+  "name": "学习通智能答题助手",
+  "version": "1.0.0",
+  "description": "学习通平台自动答题助手，支持 OpenAI 兼容 API 智能答题",
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "permissions": [
+    "storage",
+    "activeTab",
+    "scripting"
+  ],
+  "host_permissions": [
+    "https://mooc1.chaoxing.com/*",
+    "https://*.chaoxing.com/*",
+    "https://*/*"
+  ],
+  "background": {
+    "service_worker": "background/service-worker.js"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://mooc1.chaoxing.com/mooc-ans/mooc2/work/dowork*",
+        "https://*.chaoxing.com/mooc-ans/mooc2/work/dowork*",
+        "https://mooc1.chaoxing.com/mooc-ans/mooc2/work/do*"
+      ],
+      "js": ["utils/logger.js", "utils/dom-parser.js", "utils/anti-cheat.js", "content/content.js"],
+      "run_at": "document_end"
+    }
+  ],
+  "action": {
+    "default_popup": "popup/popup.html",
+    "default_title": "学习通智能答题助手",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "web_accessible_resources": [
+    {
+      "resources": ["utils/*"],
+      "matches": ["https://*.chaoxing.com/*"]
+    }
+  ]
+}

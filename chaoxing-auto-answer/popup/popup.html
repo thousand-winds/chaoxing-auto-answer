@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>学习通智能答题助手</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div class="container">
+    <header class="header">
+      <h1>智能答题助手</h1>
+      <span class="version">v1.0.0</span>
+    </header>
+
+    <div class="tab-bar">
+      <button class="tab-btn active" data-tab="control">控制台</button>
+      <button class="tab-btn" data-tab="settings">高级设置</button>
+      <button class="tab-btn" data-tab="log">日志</button>
+    </div>
+
+    <div class="tab-content active" id="tab-control">
+      <div class="card status-card">
+        <div class="status-row">
+          <span class="status-label">页面状态</span>
+          <span class="status-value" id="page-status">检测中...</span>
+        </div>
+        <div class="status-row">
+          <span class="status-label">题目数量</span>
+          <span class="status-value" id="question-count">--</span>
+        </div>
+        <div class="status-row">
+          <span class="status-label">运行状态</span>
+          <span class="status-value" id="run-status">空闲</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="input-group">
+          <label for="api-key">API 密钥</label>
+          <div class="input-with-toggle">
+            <input type="password" id="api-key" placeholder="sk-xxxxxxxxxxxxxxxxxxxxxxxx" autocomplete="off">
+            <button class="toggle-btn" id="toggle-key" title="显示/隐藏密钥">显示</button>
+          </div>
+          <div class="input-hint">
+            <span>默认使用DeepSeek v4 flash <br> 支持任意 OpenAI 兼容 API，可在高级设置中修改</span>
+          </div>
+        </div>
+
+        <div class="btn-group">
+          <button class="btn btn-outline btn-sm" id="test-api-btn">测试密钥</button>
+          <button class="btn btn-primary btn-sm" id="save-config-btn">保存配置</button>
+        </div>
+        <div id="api-test-result" class="test-result"></div>
+      </div>
+
+      <div class="card">
+        <div class="setting-row">
+          <label>从第几题开始</label>
+          <input type="number" id="start-index" min="1" max="99" value="1" style="width:70px;text-align:center;padding:4px 6px;border:1px solid #999;font-size:12px;">
+        </div>
+        <button class="btn btn-primary btn-lg btn-full" id="start-btn">
+          开始自动答题
+        </button>
+        <button class="btn btn-danger btn-lg btn-full" id="stop-btn" style="display:none;">
+          停止答题
+        </button>
+        <div id="action-status" class="action-status"></div>
+      </div>
+    </div>
+
+    <div class="tab-content" id="tab-settings">
+      <div class="card">
+        <h3>API 模型配置</h3>
+        <div class="setting-row">
+          <label>API 地址</label>
+          <input type="text" id="api-base" placeholder="https://api.deepseek.com">
+        </div>
+        <div class="setting-row">
+          <label>模型名称</label>
+          <input type="text" id="api-model" placeholder="deepseek-v4-flash">
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>延迟设置</h3>
+        <div class="setting-row">
+          <label>最小延迟（秒）</label>
+          <input type="number" id="delay-min" min="1" max="30" value="3">
+        </div>
+        <div class="setting-row">
+          <label>最大延迟（秒）</label>
+          <input type="number" id="delay-max" min="2" max="60" value="10">
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>打字模拟</h3>
+        <div class="setting-row">
+          <label>最小速度（ms/字）</label>
+          <input type="number" id="type-delay-min" min="10" max="500" value="50">
+        </div>
+        <div class="setting-row">
+          <label>最大速度（ms/字）</label>
+          <input type="number" id="type-delay-max" min="20" max="1000" value="200">
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>答题策略</h3>
+        <div class="setting-row">
+          <label>准确率（%）</label>
+          <div class="range-wrap">
+            <input type="range" id="accuracy-rate" min="60" max="100" value="95">
+            <span class="range-val" id="accuracy-val">95%</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>其他</h3>
+        <div class="setting-row checkbox-row">
+          <label class="checkbox-label">
+            <input type="checkbox" id="debug-mode">
+            <span>调试模式</span>
+          </label>
+        </div>
+        <div class="setting-row checkbox-row">
+          <label class="checkbox-label">
+            <input type="checkbox" id="auto-save">
+            <span>完成后自动保存</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="btn-group">
+        <button class="btn btn-primary btn-sm" id="save-settings-btn">保存设置</button>
+        <button class="btn btn-outline btn-sm" id="reset-settings-btn">恢复默认</button>
+      </div>
+    </div>
+
+    <div class="tab-content" id="tab-log">
+      <div class="card log-card">
+        <div class="log-header">
+          <span>运行日志</span>
+          <button class="btn btn-text btn-sm" id="clear-log-btn">清空</button>
+        </div>
+        <div class="log-container" id="log-container">
+          <div class="log-entry log-info">插件已就绪，等待操作...</div>
+        </div>
+      </div>
+    </div>
+
+    <footer class="footer">
+      <span>仅用于学习目的，请遵守学术诚信</span>
+    </footer>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
